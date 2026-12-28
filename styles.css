@@ -749,3 +749,12 @@ body[data-page="case"] .case-panel
   max-width: 100%;
   min-width: 0;
 }
+
+body[data-page="home"] .intro-expertise,
+body[data-page="home"] .industry-tags li {
+  color: var(--ink);
+}
+
+body[data-page="home"] .industry-tags li {
+  border-color: currentColor;
+}
