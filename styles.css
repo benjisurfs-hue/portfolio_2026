@@ -763,3 +763,20 @@ body[data-page="home"] .industry-tags,
 body[data-page="home"] .industry-tags li {
   opacity: 1 !important;
 }
+
+body[data-page="home"] .home-sidebar .work-nav {
+  padding-left: 0;
+}
+
+body[data-page="home"] #projects > li {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body[data-page="home"] #projects > li > div {
+  grid-column: 1;
+}
+
+body[data-page="home"] .home-sidebar .work-nav
+:is(.about-link, .homepage-contact) {
+  margin-left: 0;
+}
