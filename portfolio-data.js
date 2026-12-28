@@ -85,6 +85,22 @@ window.PORTFOLIO_DATA = {
           "title": "3. Rework comparison, sort and filters",
           "moments": [
             {
+              "title": "Ask",
+              "caption": "Illustrative Ask walkthrough: natural-language search is limited to supported Google Sheet data.",
+              "images": [
+                {
+                  "src": "./assets/portfolio/traverse/onthetraverse-ask-ny.mp4",
+                  "alt": "On the Traverse Ask search walkthrough in New York",
+                  "width": 390,
+                  "height": 844,
+                  "kind": "video",
+                  "poster": "./assets/portfolio/traverse/onthetraverse-ask-ny-poster.jpg",
+                  "caption": "",
+                  "autoplay": true
+                }
+              ]
+            },
+            {
               "title": "Explore",
               "caption": "Browse mountain facts alongside editorial notes about the experience.",
               "images": [
@@ -117,22 +133,6 @@ window.PORTFOLIO_DATA = {
                   "alt": "Read the character and tradeoffs behind the numbers.",
                   "width": 390,
                   "height": 800
-                }
-              ]
-            },
-            {
-              "title": "Ask",
-              "caption": "Illustrative Ask walkthrough: natural-language search is limited to supported Google Sheet data.",
-              "images": [
-                {
-                  "src": "./assets/portfolio/traverse/onthetraverse-ask-ny.mp4",
-                  "alt": "On the Traverse Ask search walkthrough in New York",
-                  "width": 390,
-                  "height": 844,
-                  "kind": "video",
-                  "poster": "./assets/portfolio/traverse/onthetraverse-ask-ny-poster.jpg",
-                  "caption": "",
-                  "autoplay": true
                 }
               ]
             }
