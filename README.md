@@ -1,30 +1,26 @@
-# Benjamin Kim — Portfolio 2026
+# Benjamin Kim — Portfolio
 
-Static portfolio with FirstThought, Soventure, and Cureatr case studies, plus a resume page.
+This is the complete standalone static website, exported from the deployed portfolio on December 22, 2026.
 
-## Run locally
+## Open on your Mac
 
-No dependency installation or build is required. Serve this directory with:
+1. Unzip this archive.
+2. Open the Benjamin_Kim_Portfolio folder.
+3. Double-click index.html to preview the homepage, or open this folder in VS Code to edit.
 
-```sh
-python3 -m http.server 3000
-```
+For a local HTTP server (recommended for development), open Terminal, type `cd ` followed by the folder path, and run:
 
-Open http://localhost:3000.
+    python3 -m http.server 8000
+
+Then visit http://localhost:8000/ in your browser. Press Control-C in Terminal to stop the server.
 
 ## Edit
 
-- `index.html`: portfolio homepage
-- `firstthought.html`, `insurance.html`, `cureatr.html`: case studies
-- `resume.html`: resume
-- `style.css`: layout and styling
-- `video-controls.js`: video preview and playback controls
-- `assets/`: images, SVG icons, and demo movies
+- index.html — homepage
+- case-study.html — shared case study template
+- styles.css — typography, layout and responsive styling
+- portfolio-data.js — project content, case study sections and media references
+- portfolio.js — navigation, transitions and video playback
+- assets/ — project images, videos, resume and self-hosted Geist fonts
 
-The workflow, ideation, and SMS diagrams are built with HTML and CSS. Main videos autoplay muted with Pause and Restart controls below. Cureatr and On the Traverse use autoplaying GIF demos. Enlarged images open in an accessible modal; section 5 galleries include Previous and Next controls.
-
-## Case-study layout
-
-The four main case studies use `case-study-layout.css` and `case-study-layout.js`, implementing the portfolio-skeleton Figma layout. Figma exports are stored in `assets/case-study-layout/`; existing movies and GIFs supply optional motion. The previous `*-structured.html` review links mirror the main case studies.
-
-Layout reference and editorial follow-ups are recorded in `case-study-research/layout-update/NOTES.md`.
+All site files are included. No npm install or build is required. External links (including email and original websites) require an internet connection.

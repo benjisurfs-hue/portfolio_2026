@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A product design case study by Benjamin Kim.">
+<title>Case Study — Benjamin Kim</title>
+<link rel="stylesheet" href="./styles.css">
+<script src="./portfolio-data.js" defer></script>
+<script src="./portfolio.js" defer></script>
+</head>
+<body data-page="case">
+<main class="layout case-layout">
+  <aside class="case-sidebar">
+    <header class="left-top"><a class="back-link" id="back" href="./index.html"><span aria-hidden="true">←</span>Back</a></header>
+    <section class="case-intro left-intro" id="caseIntro" aria-label="Project overview"></section>
+    <nav class="work-nav case-nav left-nav" aria-label="Case study sections">
+      <ul id="sections"></ul>
+      <div class="mobile-section-nav"><label for="sectionSelect">Case study section</label><select id="sectionSelect"></select><p id="mobileLead"></p></div>
+    </nav>
+    <a class="next-project left-bottom" id="nextProject" href="./case-study.html?project=soventure"><span aria-hidden="true">→</span> Next Project</a>
+  </aside>
+  <section class="stage case-stage" id="preview" aria-label="Case study illustration and explanation">
+    <div id="projectVisual" class="visual-slot"></div>
+    <div class="caption" id="projectCaption" aria-live="polite"></div>
+    <div class="media-chooser" id="mediaChooser" aria-label="Choose a project visual" hidden></div>
+    <article class="section-content" id="sectionContent" aria-live="polite"></article>
+  </section>
+</main>
+<dialog id="imageDialog" aria-label="Enlarged project visual">
+  <button type="button" class="dialog-close" aria-label="Close enlarged image">×</button>
+  <img id="enlargedImage" alt="">
+</dialog>
+</body>
+</html>
