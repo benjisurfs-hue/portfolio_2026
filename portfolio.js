@@ -195,22 +195,34 @@ async function showMedia(media,shape,canEnlarge=false,onHomepageVideoEnded=null)
   incoming.finished.catch(()=>{}).then(()=>{if(previous.parentElement===visual)previous.remove();});
 }
 
-// BEGIN SIDEBAR ARROW NAVIGATION
-function installSidebarArrowNavigation(step){
+// BEGIN FULL SIDEBAR KEYBOARD NAVIGATION
+function focusSidebarControl(control){
+  document.querySelectorAll(".arrow-nav-focus").forEach(node=>node.classList.remove("arrow-nav-focus"));
+  control.classList.add("arrow-nav-focus");
+  control.addEventListener("blur",()=>control.classList.remove("arrow-nav-focus"),{once:true});
+  control.focus({preventScroll:true});
+}
+function installSidebarArrowNavigation(step,activate){
   const desktop=matchMedia("(min-width: 701px)");
   window.addEventListener("keydown",event=>{
+    if(event.key==="Tab"){
+      document.activeElement?.classList.remove("arrow-nav-focus");
+      return;
+    }
     if(!desktop.matches||event.defaultPrevented||event.altKey||event.ctrlKey||
-       event.metaKey||event.shiftKey||event.isComposing)return;
-    const direction=event.key==="ArrowDown"?1:event.key==="ArrowUp"?-1:0;
-    if(!direction||imageDialog?.open)return;
+       event.metaKey||event.shiftKey||event.isComposing||imageDialog?.open)return;
     const target=event.target;
-    // Retain ordinary keyboard behavior for inputs, links and media/gallery controls.
-    if(target?.closest?.("input,select,textarea,[contenteditable],a,video,dialog,.design-carousel,.mobile-project-carousel,.media-chooser"))return;
-    if(target?.closest?.("button")&&!target.closest(".home-sidebar .work-nav,.case-sidebar .case-nav"))return;
-    if(step(direction))event.preventDefault();
+    if(target?.closest?.("input,select,textarea,[contenteditable],video,dialog,.design-carousel,.mobile-project-carousel,.media-chooser"))return;
+    if(target?.closest?.("button,a,[role=button]")&&!target.closest(".home-sidebar,.case-sidebar"))return;
+    const direction=event.key==="ArrowDown"?1:event.key==="ArrowUp"?-1:0;
+    if(direction){
+      if(step(direction))event.preventDefault();
+    }else if(event.key==="Enter"&&!event.repeat){
+      if(activate(document.activeElement))event.preventDefault();
+    }
   });
 }
-// END SIDEBAR ARROW NAVIGATION
+// END FULL SIDEBAR KEYBOARD NAVIGATION
 if(document.body.dataset.page==="home"){
   const list=document.querySelector("#projects"),aboutButton=document.querySelector("#aboutButton"),aboutMedia=document.querySelector("#aboutMedia");
   let aboutActive=query.get("view")==="about";
@@ -603,17 +615,42 @@ if(document.body.dataset.page==="home"){
     return true;
   },{allowLoopPreview:true});
   // END HOME SCROLL NAVIGATION
+  function homeSidebarControls(){
+    const controls=[];
+    homeItems.forEach(item=>{
+      controls.push(item.button);
+      if(!aboutActive&&item.project.id===active.id){
+        const cta=item.linkWrap.querySelector("a");
+        if(cta)controls.push(cta);
+      }
+    });
+    controls.push(aboutButton,...document.querySelectorAll(".home-sidebar .contact a"));
+    return controls;
+  }
   installSidebarArrowNavigation(direction=>{
-    const next=homeIndex()+direction;
-    if(next<0||next>visibleProjects.length)return false;
-    const button=next===visibleProjects.length?aboutButton:homeItems[next].button;
-    button.click();
-    
-    button.classList.add("arrow-nav-focus");
-    button.addEventListener("blur", () =>
-      button.classList.remove("arrow-nav-focus"), {once:true});
-    button.focus({preventScroll:true});
+    const controls=homeSidebarControls();
+    const focused=document.activeElement;
+    const fallback=aboutActive?aboutButton:homeItems[visibleProjects.indexOf(active)]?.button;
+    const current=controls.includes(focused)?focused:fallback;
+    const next=controls[controls.indexOf(current)+direction];
+    if(!next)return false;
+    // Project titles and About me preview immediately; external/navigation links
+    // only receive focus until the user presses Enter.
+    if(next===aboutButton||homeItems.some(item=>item.button===next))next.click();
+    focusSidebarControl(next);
     return true;
+  },focused=>{
+    const item=homeItems.find(item=>item.button===focused);
+    if(item&&item.project.id===active.id&&!aboutActive){
+      const cta=item.linkWrap.querySelector("a");
+      if(cta){cta.click();return true;}
+    }
+    if(homeSidebarControls().includes(focused)){focused.click();return true;}
+    if((focused===document.body||focused===document.documentElement)&&!aboutActive){
+      const cta=homeItems[visibleProjects.indexOf(active)]?.linkWrap.querySelector("a");
+      if(cta){cta.click();return true;}
+    }
+    return false;
   });
 }else{
   const list=document.querySelector("#sections");
@@ -1190,21 +1227,28 @@ if(document.body.dataset.page==="home"){
       if(direction&&!event.repeat&&!hasScrollRoom(event.target,direction)&&stepSection(direction))event.preventDefault();
     });
   }
+  const caseSidebarControls=[
+    document.querySelector("#back"),
+    ...navItems.filter((item,i)=>caseSections[i].slug!=="opening").map(item=>item.button),
+    document.querySelector("#nextProject")
+  ].filter(Boolean);
   installSidebarArrowNavigation(direction=>{
-    // The opening panel has no visible navigation label. Starting there,
-    // ArrowDown selects the first numbered section.
-    const visibleIndices=caseSections.map((section,index)=>section.slug==="opening"?-1:index).filter(index=>index>=0);
-    const focused=navItems.findIndex(item=>item.button===document.activeElement);
-    const index=focused>=0?focused:currentSection;
-    const target=direction>0?visibleIndices.find(i=>i>index):visibleIndices.slice().reverse().find(i=>i<index);
-    if(target===undefined)return false;
-    selectSection(target);
-    
-    navItems[target].button.classList.add("arrow-nav-focus");
-    navItems[target].button.addEventListener("blur", () =>
-      navItems[target].button.classList.remove("arrow-nav-focus"), {once:true});
-    navItems[target].button.focus({preventScroll:true});
+    const focused=document.activeElement;
+    let index=caseSidebarControls.indexOf(focused);
+    if(index<0){
+      index=caseSidebarControls.indexOf(navItems[currentSection]?.button);
+      // The unlisted opening panel lies between Back and the first numbered section.
+      if(index<0)index=direction>0?0:1;
+    }
+    const next=caseSidebarControls[index+direction];
+    if(!next)return false;
+    const sectionIndex=navItems.findIndex(item=>item.button===next);
+    if(sectionIndex>=0)selectSection(sectionIndex);
+    focusSidebarControl(next);
     return true;
+  },focused=>{
+    if(caseSidebarControls.includes(focused)){focused.click();return true;}
+    return false;
   });
   select.addEventListener("change",()=>selectSection(Number(select.value)));
   if(query.get("section")==="summary"&&summarySection){

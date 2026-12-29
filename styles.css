@@ -865,3 +865,17 @@ body[data-page="home"] .home-sidebar .work-nav
 .work-nav button.arrow-nav-focus:focus-visible {
   outline: none;
 }
+
+/* BEGIN FULL SIDEBAR KEYBOARD NAVIGATION */
+body[data-page="home"] .home-sidebar .arrow-nav-focus:focus-visible,
+body[data-page="case"] .case-sidebar .arrow-nav-focus:focus-visible {
+  outline:none;
+}
+body[data-page="home"] .home-sidebar a.arrow-nav-focus:focus,
+body[data-page="case"] .case-sidebar a.arrow-nav-focus:focus {
+  color:var(--ink);text-decoration:underline;text-underline-offset:3px;
+}
+body[data-page="home"] #projects a.full-case.arrow-nav-focus:focus {
+  color:#fff;background:#333;text-decoration:none;outline:none;
+}
+/* END FULL SIDEBAR KEYBOARD NAVIGATION */
