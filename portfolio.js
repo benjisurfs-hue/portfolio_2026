@@ -881,7 +881,7 @@ if(document.body.dataset.page==="home"){
       return;
     }
     panel.append(make("h2",section.title));
-    if(section.text)panel.append(make("p",section.text));
+    if(section.text)for(const paragraph of (Array.isArray(section.text)?section.text:[section.text]))panel.append(make("p",paragraph));
     if(section.slug==="problem"){
       for(const todo of section.todos||[])panel.append(make("p","TODO — "+todo,"study-todo"));
     }else if(section.steps){

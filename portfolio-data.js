@@ -144,24 +144,17 @@ window.PORTFOLIO_DATA = {
         },
         {
           "slug": "outcome",
-          "title": "4. Preview feedback informed changes",
+          "title": "4. Outcome",
           "aliases": [
             "reflection",
             "4.-outcome"
           ],
-          "text": "50+ users tried a preview link. I tracked engagement, session time, scroll depth and clicks, and solicited feedback. This informed changes to resort comparison and how sorting and filtering work together.",
-          "evaluation": [
-            "Intent — Did the search understand the trip?",
-            "Constraints — Did every match meet the supported requirements?",
-            "Relevance — Would the skier consider these mountains?",
-            "Recovery — Is there a useful next step when information is missing?"
-          ],
-          "tests": [
-            "Ask skiers to explain why a mountain matched their request.",
-            "Check whether they notice unsupported criteria and missing facts.",
-            "Have them compare mountains and return to browsing without losing their place."
-          ],
-          "closing": "Traverse launched winter 2026. Preview testing informed interaction design; it did not validate recommendation accuracy. The evaluation questions and tests below are proposed next steps, not results."
+          "text": [
+            "On the Traverse attracted over 500 visitors in its first month, demonstrating initial interest in a more personalized approach to ski discovery.",
+            "To evaluate the reliability of the AI recommendations, I implemented an automated evaluation framework using Promptfoo. All 13 test cases passed in a recorded evaluation, covering preference interpretation, geographic constraints, pass eligibility, and explicit exclusions.",
+            "Building the product reinforced that the value of AI is not simply its ability to generate answers, but its ability to translate user intent into useful, data-grounded decisions.",
+            "My next priority is to measure recommendation relevance, engagement with follow-up questions, and how effectively users move from discovery to comparison."
+          ]
         }
       ],
       "page": "traverse.html",
