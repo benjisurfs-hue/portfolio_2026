@@ -219,6 +219,174 @@ if(document.body.dataset.page==="home"){
     content.append(button,linkWrap);li.append(content);list.append(li);
     return {li,button,linkWrap,project};
   });
+  // BEGIN MOBILE HOME PROJECT CAROUSEL
+  const mobileProjectQuery=matchMedia("(max-width: 700px)");
+  let mobileProjectCarousel=null;
+  function createMobileProjectCarousel(){
+    const carousel=make("div",undefined,"mobile-project-carousel");
+    carousel.setAttribute("role","region");
+    carousel.setAttribute("aria-label","Selected projects");
+    carousel.setAttribute("aria-roledescription","carousel");
+    const viewport=make("div",undefined,"mobile-project-viewport");
+    viewport.tabIndex=0;
+    viewport.setAttribute("aria-label","Swipe or use arrow keys to browse projects");
+    const dots=make("div",undefined,"mobile-project-dots");
+    dots.setAttribute("role","group");
+    dots.setAttribute("aria-label","Select project");
+    carousel.append(viewport,dots);
+    stage.append(carousel);
+    let selected=-1, visible=false, timer=0;
+    const entries=visibleProjects.map((project,i)=>{
+      const slide=make("section",undefined,"mobile-project-slide");
+      slide.setAttribute("role","group");
+      slide.setAttribute("aria-roledescription","slide");
+      slide.setAttribute("aria-label",project.label+" ("+(i+1)+" of "+visibleProjects.length+")");
+      const heading=make("h2",project.label,"mobile-project-title");
+      const slot=make("div",undefined,"mobile-project-media");
+      const progress=make("div",undefined,"mobile-project-progress");
+      const fill=make("div");
+      progress.append(fill);progress.hidden=true;
+      progress.setAttribute("aria-hidden","true");
+      const link=make("a","View case study","mobile-project-cta");
+      link.href=caseLink(project.id);
+      const arrow=make("span","→","case-cta-arrow");
+      arrow.setAttribute("aria-hidden","true");
+      link.append(arrow);
+      slide.append(heading,slot,progress,link);
+      viewport.append(slide);
+      const dot=make("button",undefined,"mobile-project-dot");
+      dot.type="button";
+      dot.setAttribute("aria-label","Show "+project.label);
+      dot.addEventListener("click",()=>homeItems[i].button.click());
+      dots.append(dot);
+      const media=projectPreview(project);
+      const poster=media.kind==="video"?media.poster:media.src;
+      if(poster){
+        const img=make("img",undefined,project.shape==="phone"?"phone":"media-wide");
+        img.src=poster;img.alt=media.alt||project.label;
+        img.loading=i===0?"eager":"lazy";
+        slot.append(img);
+      }
+      return {project,slide,slot,link,dot,media,poster,progress,fill,video:null};
+    });
+    const offset=i=>entries[i].slide.offsetLeft-entries[0].slide.offsetLeft;
+    function stopVideo(entry){
+      if(!entry.video)return;
+      entry.video.autoplay=false;entry.video.pause();
+      entry.video.removeAttribute("src");entry.video.load();
+      entry.video=null;entry.progress.hidden=true;
+      entry.fill.style.transform="scaleX(0)";
+      if(entry.poster){
+        const img=make("img",undefined,entry.project.shape==="phone"?"phone":"media-wide");
+        img.src=entry.poster;img.alt=entry.media.alt||entry.project.label;
+        entry.slot.replaceChildren(img);
+      }else entry.slot.replaceChildren();
+    }
+    function startVideo(entry,index){
+      if(entry.media.kind!=="video"||entry.video)return;
+      const v=getMedia(entry.media,entry.project.shape);
+      entry.video=v;
+      v.defaultMuted=true;v.muted=true;v.playsInline=true;
+      v.loop=false;v.controls=false;v.autoplay=!motion.matches;
+      v.preload="auto";
+      v.setAttribute("playsinline","");
+      v.setAttribute("muted","");
+      const tick=()=>{
+        if(entry.video!==v)return;
+        const fraction=Number.isFinite(v.duration)&&v.duration>0?v.currentTime/v.duration:0;
+        entry.fill.style.transform="scaleX("+Math.max(0,Math.min(1,fraction))+")";
+      };
+      v.addEventListener("timeupdate",tick);
+      v.addEventListener("loadedmetadata",tick);
+      v.addEventListener("ended",()=>{
+        if(!visible||selected!==index||entry.video!==v||aboutActive)return;
+        advanceAfterHomeVideo(entry.project.id);
+      });
+      // Preserve keyboard/click playback for a non-autoplay media record.
+      if(!entry.media.autoplay){
+        v.tabIndex=0;v.setAttribute("role","button");
+        v.setAttribute("aria-label","Play or pause "+entry.project.label);
+        const toggle=()=>v.paused?v.play().catch(()=>{}):v.pause();
+        v.addEventListener("click",toggle);
+        v.addEventListener("keydown",event=>{
+          if(event.key===" "||event.key==="Enter"){event.preventDefault();toggle();}
+        });
+      }
+      entry.slot.replaceChildren(v);
+      entry.progress.hidden=false;
+      if(!motion.matches)v.play().catch(()=>{});
+    }
+    function select(index,scroll=true){
+      if(index<0)return;
+      const old=selected;
+      selected=index;
+      entries.forEach((entry,i)=>{
+        const activeSlide=visible&&i===index;
+        entry.slide.classList.toggle("is-active",activeSlide);
+        entry.slide.inert=!activeSlide;
+        entry.slide.setAttribute("aria-hidden",String(!activeSlide));
+        entry.dot.setAttribute("aria-pressed",String(activeSlide));
+        if(activeSlide){
+          entry.dot.setAttribute("aria-current","true");
+          startVideo(entry,i);
+        }else{
+          entry.dot.removeAttribute("aria-current");
+          stopVideo(entry);
+        }
+      });
+      if(scroll&&visible&&Math.abs(viewport.scrollLeft-offset(index))>2){
+        viewport.scrollTo({left:offset(index),behavior:old<0||motion.matches?"instant":"smooth"});
+      }
+    }
+    function syncFromScroll(){
+      if(!visible||aboutActive)return;
+      let nearest=0;
+      entries.forEach((entry,i)=>{
+        if(Math.abs(viewport.scrollLeft-offset(i))<Math.abs(viewport.scrollLeft-offset(nearest)))nearest=i;
+      });
+      if(nearest!==selected){
+        // The original navigation remains the single source of project state and URL.
+        homeItems[nearest].button.click();
+      }
+    }
+    viewport.addEventListener("scroll",()=>{
+      clearTimeout(timer);
+      timer=setTimeout(syncFromScroll,140);
+    },{passive:true});
+    viewport.addEventListener("keydown",event=>{
+      if(event.target!==viewport||event.altKey||event.ctrlKey||event.metaKey)return;
+      const delta=event.key==="ArrowRight"?1:event.key==="ArrowLeft"?-1:0;
+      if(!delta)return;
+      event.preventDefault();
+      const next=Math.max(0,Math.min(entries.length-1,selected+delta));
+      if(next!==selected)homeItems[next].button.click();
+    });
+    window.addEventListener("resize",()=>{
+      if(visible&&selected>=0)viewport.scrollLeft=offset(selected);
+    },{passive:true});
+    return {
+      show(index){
+        const wasVisible=visible;
+        visible=true;carousel.hidden=false;
+        if(!wasVisible)selected=-1;
+        select(index);
+      },
+      hide(){
+        visible=false;carousel.hidden=true;clearTimeout(timer);
+        entries.forEach(stopVideo);
+      }
+    };
+  }
+  function syncMobileProjects(){
+    const enabled=mobileProjectQuery.matches&&!aboutActive;
+    document.body.classList.toggle("mobile-project-mode",enabled);
+    stage.classList.toggle("mobile-project-mode",enabled);
+    if(enabled){
+      if(!mobileProjectCarousel)mobileProjectCarousel=createMobileProjectCarousel();
+      mobileProjectCarousel.show(visibleProjects.indexOf(active));
+    }else if(mobileProjectCarousel)mobileProjectCarousel.hide();
+  }
+  // END MOBILE HOME PROJECT CAROUSEL
   function renderProjectCaption(project) {
     caption.classList.add("problem-solution");
     caption.replaceChildren(...project.previewCopy.map(copy=>{
@@ -254,9 +422,15 @@ if(document.body.dataset.page==="home"){
       aboutMedia.replaceChildren(...about.media.map(media=>getMedia(media,"wide")));
       reveal(aboutMedia);
     }else{
-      aboutMedia.replaceChildren();const previewProjectId=active.id;showMedia(projectPreview(active),active.shape,false,()=>advanceAfterHomeVideo(previewProjectId));
+      aboutMedia.replaceChildren();
+      if(mobileProjectQuery.matches)showMedia(null);
+      else{
+        const previewProjectId=active.id;
+        showMedia(projectPreview(active),active.shape,false,()=>advanceAfterHomeVideo(previewProjectId));
+      }
       renderProjectCaption(active);
     }
+    syncMobileProjects();
     reveal(caption);
   }
   // BEGIN HOME VIDEO PROGRESS
@@ -332,6 +506,8 @@ if(document.body.dataset.page==="home"){
     aboutActive=true;history.replaceState({},"","./index.html?view=about");renderHome();
   });
   renderHome();
+  if(mobileProjectQuery.addEventListener)mobileProjectQuery.addEventListener("change",renderHome);
+  else mobileProjectQuery.addListener(renderHome);
   // BEGIN HOME SCROLL NAVIGATION
   // Advance one navigation label at a time while preserving native scrolling.
   function installHomeScrollNavigation(canStep,step,{allowLoopPreview=false}={}){
@@ -401,7 +577,7 @@ if(document.body.dataset.page==="home"){
 
   // The home navigation runs through the visible projects, followed by About me.
   const homeIndex=()=>aboutActive?visibleProjects.length:visibleProjects.indexOf(active);
-  const canStepHome=direction=>homeIndex()+direction>=0&&homeIndex()+direction<=visibleProjects.length;
+  const canStepHome=direction=>!mobileProjectQuery.matches&&homeIndex()+direction>=0&&homeIndex()+direction<=visibleProjects.length;
   installHomeScrollNavigation(canStepHome,direction=>{
     if(!canStepHome(direction))return false;
     const nextIndex=homeIndex()+direction;
