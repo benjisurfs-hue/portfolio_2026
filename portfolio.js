@@ -195,6 +195,22 @@ async function showMedia(media,shape,canEnlarge=false,onHomepageVideoEnded=null)
   incoming.finished.catch(()=>{}).then(()=>{if(previous.parentElement===visual)previous.remove();});
 }
 
+// BEGIN SIDEBAR ARROW NAVIGATION
+function installSidebarArrowNavigation(step){
+  const desktop=matchMedia("(min-width: 701px)");
+  window.addEventListener("keydown",event=>{
+    if(!desktop.matches||event.defaultPrevented||event.altKey||event.ctrlKey||
+       event.metaKey||event.shiftKey||event.isComposing)return;
+    const direction=event.key==="ArrowDown"?1:event.key==="ArrowUp"?-1:0;
+    if(!direction||imageDialog?.open)return;
+    const target=event.target;
+    // Retain ordinary keyboard behavior for inputs, links and media/gallery controls.
+    if(target?.closest?.("input,select,textarea,[contenteditable],a,video,dialog,.design-carousel,.mobile-project-carousel,.media-chooser"))return;
+    if(target?.closest?.("button")&&!target.closest(".home-sidebar .work-nav,.case-sidebar .case-nav"))return;
+    if(step(direction))event.preventDefault();
+  });
+}
+// END SIDEBAR ARROW NAVIGATION
 if(document.body.dataset.page==="home"){
   const list=document.querySelector("#projects"),aboutButton=document.querySelector("#aboutButton"),aboutMedia=document.querySelector("#aboutMedia");
   let aboutActive=query.get("view")==="about";
@@ -587,6 +603,14 @@ if(document.body.dataset.page==="home"){
     return true;
   },{allowLoopPreview:true});
   // END HOME SCROLL NAVIGATION
+  installSidebarArrowNavigation(direction=>{
+    const next=homeIndex()+direction;
+    if(next<0||next>visibleProjects.length)return false;
+    const button=next===visibleProjects.length?aboutButton:homeItems[next].button;
+    button.click();
+    button.focus({preventScroll:true});
+    return true;
+  });
 }else{
   const list=document.querySelector("#sections");
   const intro=document.querySelector("#caseIntro");
@@ -1162,6 +1186,18 @@ if(document.body.dataset.page==="home"){
       if(direction&&!event.repeat&&!hasScrollRoom(event.target,direction)&&stepSection(direction))event.preventDefault();
     });
   }
+  installSidebarArrowNavigation(direction=>{
+    // The opening panel has no visible navigation label. Starting there,
+    // ArrowDown selects the first numbered section.
+    const visibleIndices=caseSections.map((section,index)=>section.slug==="opening"?-1:index).filter(index=>index>=0);
+    const focused=navItems.findIndex(item=>item.button===document.activeElement);
+    const index=focused>=0?focused:currentSection;
+    const target=direction>0?visibleIndices.find(i=>i>index):visibleIndices.slice().reverse().find(i=>i<index);
+    if(target===undefined)return false;
+    selectSection(target);
+    navItems[target].button.focus({preventScroll:true});
+    return true;
+  });
   select.addEventListener("change",()=>selectSection(Number(select.value)));
   if(query.get("section")==="summary"&&summarySection){
     history.replaceState({},"",caseLink(active.id)+"&section="+encodeURIComponent(caseSections[currentSection].slug));
