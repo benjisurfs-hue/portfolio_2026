@@ -916,3 +916,17 @@ body[data-page="case"] .case-footer-nav :is(.back-link,.next-project) {
   body[data-page="case"] .case-footer-nav {order:5;margin-top:0;margin-bottom:0}
 }
 /* END CASE STUDY FOOTER NAVIGATION */
+
+/* BEGIN PREVIOUS PROJECT NAVIGATION */
+body[data-page="case"] .case-footer-nav {
+  flex-wrap:wrap;gap:10px 16px;
+}
+body[data-page="case"] .case-project-pair {
+  display:flex;align-items:center;justify-content:flex-end;
+  flex:0 1 auto;flex-wrap:wrap;gap:8px clamp(10px,1vw,16px);
+  margin-left:auto;max-width:100%;min-width:0;
+}
+body[data-page="case"] .case-project-pair :is(.previous-project,.next-project) {
+  margin:0;line-height:1.4;white-space:nowrap;
+}
+/* END PREVIOUS PROJECT NAVIGATION */

@@ -691,6 +691,11 @@ if(document.body.dataset.page==="home"){
   document.title=active.title+" — Benjamin Kim";
   document.querySelector("#back").href=homeLink(active.id);
   document.querySelector("#nextProject").href=caseLink(visibleProjects[(visibleProjects.indexOf(active)+1)%visibleProjects.length].id);
+  const previousProjectLink=document.querySelector("#previousProject");
+  if(previousProjectLink){
+    const previousIndex=(visibleProjects.indexOf(active)-1+visibleProjects.length)%visibleProjects.length;
+    previousProjectLink.href=caseLink(visibleProjects[previousIndex].id);
+  }
   const role=active.page ? caseSections[0].meta || active.role : active.summary[0] || active.role;
   const introCopy=[active.title];
   introCopy.push(role);
@@ -1258,6 +1263,7 @@ if(document.body.dataset.page==="home"){
   const caseSidebarControls=[
     ...navItems.filter((item,i)=>caseSections[i].slug!=="opening").map(item=>item.button),
     document.querySelector("#back"),
+    document.querySelector("#previousProject"),
     document.querySelector("#nextProject")
   ].filter(Boolean);
   installSidebarArrowNavigation(direction=>{
