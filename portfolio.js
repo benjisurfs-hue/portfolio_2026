@@ -226,6 +226,28 @@ function installSidebarArrowNavigation(step,activate){
 if(document.body.dataset.page==="home"){
   const list=document.querySelector("#projects"),aboutButton=document.querySelector("#aboutButton"),aboutMedia=document.querySelector("#aboutMedia");
   let aboutActive=query.get("view")==="about";
+  // BEGIN CLICKABLE HOME PREVIEW
+  // Use a real anchor to preserve link behavior, including Cmd-click,
+  // middle-click and the browser's Open Link in New Tab menu.
+  const previewCaseLink=make("a",undefined,"home-preview-case-link");
+  previewCaseLink.tabIndex=-1; // The existing case-study CTA remains keyboard accessible.
+  const previewTooltip=make("span","View Case Study","home-preview-case-tooltip");
+  previewTooltip.setAttribute("aria-hidden","true");
+  previewCaseLink.append(previewTooltip);
+  previewCaseLink.hidden=true;
+  stage.append(previewCaseLink);
+  function positionPreviewTooltip(event){
+    const width=previewTooltip.offsetWidth;
+    const height=previewTooltip.offsetHeight;
+    const x=Math.max(8,Math.min(event.clientX+14,window.innerWidth-width-8));
+    const y=event.clientY+height+24<window.innerHeight?event.clientY+16:
+      Math.max(8,event.clientY-height-12);
+    previewTooltip.style.left=x+"px";
+    previewTooltip.style.top=y+"px";
+  }
+  previewCaseLink.addEventListener("pointerenter",positionPreviewTooltip);
+  previewCaseLink.addEventListener("pointermove",positionPreviewTooltip);
+  // END CLICKABLE HOME PREVIEW
   if(active.hiddenFromNavigation){
     active=visibleProjects[0];
     if(!aboutActive)history.replaceState({},"",homeLink(active.id));
@@ -443,6 +465,12 @@ if(document.body.dataset.page==="home"){
     aboutMedia.hidden=!aboutActive;
     stage.classList.toggle("about-stage",aboutActive);
     stage.setAttribute("aria-label",aboutActive ? about.title : "Selected project preview");
+    previewCaseLink.hidden=aboutActive;
+    if(aboutActive)previewCaseLink.removeAttribute("href");
+    else{
+      previewCaseLink.href=caseLink(active.id);
+      previewCaseLink.setAttribute("aria-label","View Case Study: "+active.label);
+    }
     if(aboutActive){
       caption.classList.remove("problem-solution");
       showMedia(null);
