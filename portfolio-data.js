@@ -344,7 +344,7 @@ window.PORTFOLIO_DATA = {
       "page": "from-quote-forms-to-conversations.html",
       "scanSummary": {
         "Problem": "Quote forms collect trip details but leave people decoding coverage and exclusions on their own.",
-        "My role": "Independent AI concept; I designed and built it alone. All functionality worked except purchasing.",
+        "My role": "Lead Product Designer and Engineer; I designed and built it alone. All functionality worked except purchasing.",
         "Biggest decision": "Use conversation to gather and correct trip details, then a structured comparison; flag coverage that cannot be verified.",
         "Result": "11 travelers tried both flows. Quote time was about 7 → 3 minutes; 11 of 11 reported confidence or no doubt after the concept (self-reported confidence, not comprehension)."
       }
