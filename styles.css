@@ -899,3 +899,20 @@ body[data-page="home"] #projects a.full-case.arrow-nav-focus:focus {
   .home-preview-case-link:hover .home-preview-case-tooltip {visibility:visible}
 }
 /* END CLICKABLE HOME PREVIEW */
+
+/* BEGIN CASE STUDY FOOTER NAVIGATION */
+body[data-page="case"] .case-footer-nav {
+  display:flex;align-items:center;justify-content:space-between;
+  align-self:end;width:100%;min-width:0;gap:16px;
+  box-sizing:border-box;white-space:nowrap;
+}
+body[data-page="case"] .case-footer-nav :is(.back-link,.next-project) {
+  margin:0;line-height:1.4;
+}
+@media(max-width:1200px),(max-height:850px){
+  body[data-page="case"] .case-sidebar .case-footer-nav {margin-top:auto}
+}
+@media(max-width:700px){
+  body[data-page="case"] .case-footer-nav {order:5;margin-top:0;margin-bottom:0}
+}
+/* END CASE STUDY FOOTER NAVIGATION */

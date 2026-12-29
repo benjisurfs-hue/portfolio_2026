@@ -1256,8 +1256,8 @@ if(document.body.dataset.page==="home"){
     });
   }
   const caseSidebarControls=[
-    document.querySelector("#back"),
     ...navItems.filter((item,i)=>caseSections[i].slug!=="opening").map(item=>item.button),
+    document.querySelector("#back"),
     document.querySelector("#nextProject")
   ].filter(Boolean);
   installSidebarArrowNavigation(direction=>{
@@ -1265,8 +1265,8 @@ if(document.body.dataset.page==="home"){
     let index=caseSidebarControls.indexOf(focused);
     if(index<0){
       index=caseSidebarControls.indexOf(navItems[currentSection]?.button);
-      // The unlisted opening panel lies between Back and the first numbered section.
-      if(index<0)index=direction>0?0:1;
+      // ArrowDown from the unlisted opening panel selects the first numbered section.
+      if(index<0)index=-1;
     }
     const next=caseSidebarControls[index+direction];
     if(!next)return false;

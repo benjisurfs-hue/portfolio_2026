@@ -18,13 +18,15 @@
 <body data-page="case" data-project="firstthought">
 <main class="layout case-layout">
   <aside class="case-sidebar">
-    <header class="left-top"><a class="back-link" id="back" href="./index.html?project=firstthought"><span aria-hidden="true">←</span>Back</a></header>
     <section class="case-intro left-intro" id="caseIntro" aria-label="Project overview"></section>
     <nav class="work-nav case-nav left-nav" aria-label="Case study sections">
       <ul id="sections"></ul>
       <div class="mobile-section-nav"><label for="sectionSelect">Case study section</label><select id="sectionSelect"></select><p id="mobileLead"></p></div>
     </nav>
-    <a class="next-project left-bottom" id="nextProject" href="./cureatr.html"><span aria-hidden="true">→</span> Next Project</a>
+    <nav class="case-footer-nav left-bottom" aria-label="Project navigation">
+      <a class="back-link" id="back" href="./index.html?project=firstthought"><span aria-hidden="true">←</span>Back</a>
+      <a class="next-project" id="nextProject" href="./cureatr.html"><span aria-hidden="true">→</span> Next Project</a>
+    </nav>
   </aside>
   <section class="stage case-stage" id="preview" aria-label="Case study illustration and explanation">
     <div id="projectVisual" class="visual-slot"></div>
