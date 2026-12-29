@@ -208,7 +208,7 @@ window.PORTFOLIO_DATA = {
             "opening"
           ],
           "headline": "Helping travelers understand what's covered, not just get a quote",
-          "meta": "Product Designer & Developer · InsureMyTrip · Conversational AI"
+          "meta": "Product Designer & Developer · InsureMyTrip · 2026 · Conversational AI"
         },
         {
           "slug": "problem",
