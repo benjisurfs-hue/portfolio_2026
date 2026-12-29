@@ -608,6 +608,10 @@ if(document.body.dataset.page==="home"){
     if(next<0||next>visibleProjects.length)return false;
     const button=next===visibleProjects.length?aboutButton:homeItems[next].button;
     button.click();
+    
+    button.classList.add("arrow-nav-focus");
+    button.addEventListener("blur", () =>
+      button.classList.remove("arrow-nav-focus"), {once:true});
     button.focus({preventScroll:true});
     return true;
   });
@@ -1195,6 +1199,10 @@ if(document.body.dataset.page==="home"){
     const target=direction>0?visibleIndices.find(i=>i>index):visibleIndices.slice().reverse().find(i=>i<index);
     if(target===undefined)return false;
     selectSection(target);
+    
+    navItems[target].button.classList.add("arrow-nav-focus");
+    navItems[target].button.addEventListener("blur", () =>
+      navItems[target].button.classList.remove("arrow-nav-focus"), {once:true});
     navItems[target].button.focus({preventScroll:true});
     return true;
   });
